@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tsoga Labs — Revenue Intelligence</title>
+<style>
+  :root{
+    --bg:#0c1714;--panel:#11201c;--panel2:#13251f;--line:#1c3b34;
+    --green:#1f6f5c;--greenBright:#2a9d7f;--text:#e8e4d8;--muted:#8a8678;--soft:#c8c3b4;
+    --amber:#c98a2b;--red:#d6483b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);}
+  button{font-family:inherit;cursor:pointer;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:12px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logoMark{width:40px;height:40px;border-radius:9px;background:var(--green);color:var(--bg);font-weight:800;font-size:15px;display:grid;place-items:center;}
+  .brandName{font-weight:800;letter-spacing:1px;font-size:14px;}
+  .brandSub{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .headerRight{display:flex;align-items:center;gap:8px;}
+  .tab{background:none;border:none;color:var(--muted);font-size:13px;padding:7px 10px;border-radius:7px;}
+  .tab.active{color:var(--text);background:var(--panel2);}
+
+  .statsBar{display:flex;gap:12px;padding:16px 24px 4px;flex-wrap:wrap;}
+  .statCard{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 15px;}
+  .statNum{font-size:24px;font-weight:800;letter-spacing:-.5px;}
+  .statLab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+  .searchWrap{padding:16px 24px 12px;}
+  .searchBox{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--green);border-radius:12px;padding:13px 18px;}
+  .searchBox input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;}
+  .searchBox .ico{color:var(--muted);font-size:17px;}
+  .controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+  .chip{background:var(--panel);border:1px solid var(--line);color:var(--soft);padding:6px 13px;border-radius:20px;font-size:12.5px;transition:.15s;}
+  .chip.active{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:600;}
+  .spacer{flex:1;}
+  .selectWrap{display:flex;align-items:center;gap:6px;}
+  select{background:var(--panel);border:1px solid var(--line);color:var(--soft);padding:7px 11px;border-radius:8px;font-size:12.5px;font-family:inherit;outline:none;}
+  .miniBtn{background:var(--panel);border:1px solid var(--line);color:var(--soft);padding:7px 13px;border-radius:8px;font-size:12.5px;}
+  .miniBtn:hover{border-color:var(--green);color:var(--text);}
+
+  .split{display:flex;padding:8px 24px 24px;align-items:flex-start;gap:0;}
+  .list{flex:1 1 58%;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 290px);overflow-y:auto;padding-right:14px;}
+  .mapWrap{flex:1 1 42%;position:sticky;top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;}
+  #map{width:100%;display:block;}
+
+  .card{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;color:inherit;transition:.15s;width:100%;}
+  .card:hover{border-color:var(--green);background:var(--panel2);}
+  .rank{font-family:monospace;font-size:13px;color:var(--green);font-weight:700;align-self:center;min-width:22px;}
+  .cardBody{flex:1;min-width:0;}
+  .cardTop{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .cardName{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .badges{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+  .pri{font-size:10px;font-weight:700;letter-spacing:.5px;border:1px solid;border-radius:4px;padding:2px 6px;}
+  .flag{font-size:9.5px;font-weight:700;letter-spacing:.3px;border-radius:4px;padding:2px 6px;background:#3a2a12;color:var(--amber);border:1px solid var(--amber);}
+  .meta{display:flex;gap:14px;margin:6px 0;flex-wrap:wrap;}
+  .meta span{font-size:12px;color:var(--muted);}
+  .scoreRow{display:flex;gap:16px;margin-top:8px;}
+  .sLabel{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+  .track{height:4px;background:var(--line);border-radius:2px;overflow:hidden;}
+  .fill{height:100%;border-radius:2px;}
+  .chev{align-self:center;color:#b8b3a4;font-size:18px;}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:14px;}
+
+  .legend{position:absolute;bottom:12px;left:12px;display:flex;gap:14px;background:rgba(12,23,20,.85);padding:7px 12px;border-radius:8px;border:1px solid var(--line);font-size:11px;color:var(--soft);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;}
+  .mapNote{position:absolute;top:12px;left:12px;right:12px;background:rgba(12,23,20,.8);padding:6px 10px;border-radius:7px;font-size:10.5px;color:var(--muted);border:1px solid var(--line);}
+
+  .overlay{position:fixed;inset:0;background:rgba(6,12,10,.82);display:grid;place-items:center;padding:20px;z-index:50;}
+  .modal{background:#0f1d19;border:1px solid var(--green);border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow-y:auto;padding:30px;position:relative;}
+  .close{position:absolute;top:18px;right:18px;background:var(--line);border:none;color:var(--text);width:32px;height:32px;border-radius:8px;}
+  .reportTag{font-size:10.5px;letter-spacing:1.5px;color:var(--green);font-weight:700;margin-bottom:8px;}
+  .modal h2{margin:0;font-size:25px;font-weight:800;}
+  .modalMeta{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;}
+  .modalMeta span{font-size:12px;color:var(--muted);}
+  .statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:22px 0;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;}
+  .stat .lab{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+  .stat .val{font-size:18px;font-weight:800;}
+  .section{margin-bottom:20px;}
+  .secTitle{font-size:12.5px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+  .body{font-size:14.5px;line-height:1.6;color:var(--soft);margin:0;}
+  .contactGrid{display:flex;flex-direction:column;gap:8px;}
+  .contactRow{display:flex;align-items:center;gap:10px;font-size:14px;}
+  .contactRow .k{color:var(--muted);min-width:70px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+  .contactRow .v{color:var(--text);}
+  .contactRow .missing{color:var(--amber);font-style:italic;font-size:13px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip2{background:#16302a;border:1px solid var(--green);color:var(--text);padding:7px 14px;border-radius:20px;font-size:13px;}
+  .recoBox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.6;color:var(--soft);}
+  .outreach{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--green);border-radius:12px;padding:16px 18px;flex-wrap:wrap;margin-top:8px;}
+  .outLab{font-size:10.5px;color:var(--muted);letter-spacing:1px;margin-bottom:5px;}
+  .ready{color:var(--green);font-weight:700;font-size:14px;}
+  .ready.warn{color:var(--amber);}
+  .actions{display:flex;gap:10px;}
+  .emailBtn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:700;font-size:13.5px;text-decoration:none;}
+  .emailBtn.disabled{background:var(--line);color:var(--muted);pointer-events:none;}
+  .saveBtn{background:var(--line);border:none;color:var(--text);padding:11px 16px;border-radius:10px;font-weight:700;font-size:13.5px;}
+  .saveBtn.on{background:var(--amber);color:var(--bg);}
+  .srcNote{font-size:11px;color:var(--muted);padding:0 24px 20px;line-height:1.5;}
+
+  @media (max-width:760px){.split{flex-direction:column;}.mapWrap{width:100%;position:static;}.list{max-height:none;padding-right:0;}.statsBar{overflow-x:auto;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logoMark">TL</div>
+    <div><div class="brandName">TSOGA LABS</div><div class="brandSub">Revenue Intelligence</div></div>
+  </div>
+  <div class="headerRight">
+    <button class="tab active" id="tabSearch" onclick="showTab('search')">Pipeline</button>
+    <button class="tab" id="tabSaved" onclick="showTab('saved')">Saved leads</button>
+  </div>
+</header>
+
+<div class="statsBar" id="statsBar"></div>
+
+<div id="searchView">
+  <div class="searchWrap">
+    <div class="searchBox">
+      <span class="ico">⌕</span>
+      <input id="q" placeholder="Search a company, industry, town — e.g. “coffin Gauteng”, “fabrication”, “feed”" oninput="render()">
+    </div>
+    <div class="controls" id="filters"></div>
+    <div class="controls">
+      <div class="selectWrap"><span style="font-size:12px;color:var(--muted)">Province</span>
+        <select id="province" onchange="render()"><option>All provinces</option></select></div>
+      <div class="selectWrap"><span style="font-size:12px;color:var(--muted)">Sort</span>
+        <select id="sort" onchange="render()">
+          <option value="fit">Fit score</option>
+          <option value="marketing">Marketing gap (weakest first)</option>
+          <option value="name">Name A–Z</option>
+        </select></div>
+      <span class="spacer"></span>
+      <button class="miniBtn" onclick="toggleContactable()" id="contactableBtn">Show all</button>
+    </div>
+  </div>
+  <div class="split">
+    <div class="list" id="results"></div>
+    <div class="mapWrap">
+      <div class="mapNote">Approximate positions from published town/city. Verify exact address before a site visit.</div>
+      <svg id="map" viewBox="0 0 520 560" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:#d6483b"></span>HIGH</span>
+        <span><span class="dot" style="background:#c98a2b"></span>MEDIUM</span>
+        <span><span class="dot" style="background:#6b7280"></span>LOW</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="savedView" style="display:none">
+  <div class="searchWrap">
+    <div class="controls">
+      <span style="font-size:13px;color:var(--soft)">Your saved pipeline — ranked by fit score.</span>
+      <span class="spacer"></span>
+      <button class="miniBtn" onclick="exportCSV()">⤓ Export CSV</button>
+    </div>
+  </div>
+  <div class="split"><div class="list" id="savedList" style="flex:1;max-height:calc(100vh - 250px)"></div></div>
+</div>
+
+<div class="srcNote">
+  Data compiled from public business directories, industry associations and company websites (e.g. Landini/Argo dealer network, AFMA, CropLife SA, Yellow Pages, NetPages, InfoIsInfo, company sites). Only publicly published business contacts are stored. Fit and marketing scores are first-pass inferences from observed web presence, not audited — verify before outreach. Some entries need contact-detail completion (flagged ⚠).
+</div>
+
+<script>
+const LEADS = [{"id": 1,"name": "Promar Engineering","industryCode": "ME","city": "Silvertondale","province": "Gauteng","location": "Silvertondale, Gauteng","website": "promar.co.za","phone": "012 804 5685","email": "","notes": "Precision sheet-metal fab est 2013; basic site","fitScore": 78,"marketingScore": 46,"priority": "MEDIUM"},{"id": 2,"name": "Maugene Engineering Services","industryCode": "ME","city": "Silvertondale","province": "Gauteng","location": "Silvertondale, Gauteng","website": "maugene.co.za","phone": "012 804 1170","email": "sales@maugene.co.za","notes": "One of Pretoria's oldest/largest engineering facilities; thin web presence","fitScore": 84,"marketingScore": 40,"priority": "HIGH"},{"id": 3,"name": "Etali Engineering and Projects","industryCode": "ME","city": "Koedoespoort","province": "Gauteng","location": "Koedoespoort, Gauteng","website": "etaliengineering.com","phone": "083 351 9626","email": "sales@etaliengineering.com","notes": "SME relying on directory listing; needs digital presence","fitScore": 82,"marketingScore": 38,"priority": "HIGH"},{"id": 4,"name": "Kare Sheet Metal Products","industryCode": "ME","city": "Pretoria","province": "Gauteng","location": "Pretoria, Gauteng","website": "kareproducts.co.za","phone": "012 379 2700","email": "","notes": "Est 1971; CNC/laser/robotic welding; has site","fitScore": 72,"marketingScore": 55,"priority": "MEDIUM"},{"id": 5,"name": "Meyerspark Steelworks","industryCode": "ME","city": "Silvertondale","province": "Gauteng","location": "Silvertondale, Gauteng","website": "meyersparksteelworks.co.za","phone": "012 006 5138","email": "","notes": "Custom/bespoke steelwork; small operation","fitScore": 79,"marketingScore": 42,"priority": "MEDIUM"},{"id": 6,"name": "NP Engineering","industryCode": "ME","city": "Pretoria","province": "Gauteng","location": "Pretoria, Gauteng","website": "npengineerings.co.za","phone": "","email": "","notes": "Mechanical/electrical; weak site; full digital build candidate","fitScore": 86,"marketingScore": 32,"priority": "HIGH"},{"id": 7,"name": "Leita Steel","industryCode": "ME","city": "Pretoria West","province": "Gauteng","location": "Pretoria West, Gauteng","website": "leitasteel.co.za","phone": "012 803 7520","email": "","notes": "Est 1968; large structural/heavy-industrial fabricator","fitScore": 68,"marketingScore": 58,"priority": "MEDIUM"},{"id": 8,"name": "SE Steel Fabrication","industryCode": "ME","city": "Krugersdorp","province": "Gauteng","location": "Krugersdorp, Gauteng","website": "sesteel.co.za","phone": "","email": "","notes": "Est 1981; structural steel; Steel Awards commendation","fitScore": 70,"marketingScore": 50,"priority": "MEDIUM"},{"id": 9,"name": "SSS Steel Structures & Construction","industryCode": "ME","city": "Centurion","province": "Gauteng","location": "Centurion, Gauteng","website": "sss-steelstructures.co.za","phone": "","email": "","notes": "Family-owned steel frame buildings","fitScore": 76,"marketingScore": 44,"priority": "MEDIUM"},{"id": 10,"name": "Pretorius Structures","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "pretoriusstructures.co.za","phone": "","email": "","notes": "Steel frame structures; est 1999","fitScore": 74,"marketingScore": 46,"priority": "MEDIUM"},{"id": 11,"name": "OMB Engineering","industryCode": "ME","city": "Boksburg","province": "Gauteng","location": "Boksburg, Gauteng","website": "ombengineering.co.za","phone": "","email": "","notes": "General steel fab + lifting/material-handling equipment","fitScore": 75,"marketingScore": 45,"priority": "MEDIUM"},{"id": 12,"name": "Optimind","industryCode": "ME","city": "Pretoria West","province": "Gauteng","location": "Pretoria West, Gauteng","website": "","phone": "","email": "","notes": "Est 1999; custom steel fab; NO website found","fitScore": 88,"marketingScore": 25,"priority": "HIGH"},{"id": 13,"name": "Valostar Steel Construction","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "valostarconstruction.co.za","phone": "","email": "","notes": "Steel construction up to 650t","fitScore": 71,"marketingScore": 48,"priority": "MEDIUM"},{"id": 14,"name": "Genesis Steel","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "","phone": "","email": "","notes": "Steel flat products/plates supplier; no site found","fitScore": 83,"marketingScore": 30,"priority": "HIGH"},{"id": 15,"name": "Algoa Steel","industryCode": "ME","city": "Vereeniging","province": "Gauteng","location": "Vereeniging, Gauteng","website": "","phone": "","email": "","notes": "Vereeniging branch; steel supply/fabrication; no site","fitScore": 81,"marketingScore": 33,"priority": "HIGH"},{"id": 16,"name": "Pepson Plastics","industryCode": "ME","city": "Edenvale","province": "Gauteng","location": "Edenvale, Gauteng","website": "pepsonplastics.co.za","phone": "","email": "","notes": "HDPE/PET specialist; 28+ yrs","fitScore": 69,"marketingScore": 52,"priority": "MEDIUM"},{"id": 17,"name": "Koogan Plastics","industryCode": "ME","city": "Lenasia","province": "Gauteng","location": "Lenasia, Gauteng","website": "","phone": "","email": "","notes": "Plastics mfg + engineering division; no site found","fitScore": 82,"marketingScore": 31,"priority": "HIGH"},{"id": 18,"name": "Rand Plastics","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "randplastics.co.za","phone": "","email": "","notes": "Brand-led plastic houseware manufacturer","fitScore": 66,"marketingScore": 56,"priority": "MEDIUM"},{"id": 19,"name": "Design Packaging and Tapes","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "designpackagingandtapes.co.za","phone": "","email": "","notes": "Corrugated cartons/packaging; est 1990","fitScore": 70,"marketingScore": 50,"priority": "MEDIUM"},{"id": 20,"name": "Welpac Packaging","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "welpac.co.za","phone": "","email": "","notes": "Packaging; est 1988; level-2 BBBEE","fitScore": 68,"marketingScore": 53,"priority": "MEDIUM"},{"id": 21,"name": "NAD Packaging","industryCode": "ME","city": "Rosslyn","province": "Gauteng","location": "Rosslyn, Gauteng","website": "nadpackaging.co.za","phone": "","email": "","notes": "Corrugated boxes/pallets/crates; est 2006","fitScore": 72,"marketingScore": 47,"priority": "MEDIUM"},{"id": 22,"name": "Days Packaging","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "dayspackaging.co.za","phone": "","email": "","notes": "Packaging + printing; est 1987","fitScore": 71,"marketingScore": 49,"priority": "MEDIUM"},{"id": 23,"name": "Packaging Centre","industryCode": "ME","city": "Midrand","province": "Gauteng","location": "Midrand, Gauteng","website": "packagingcentre.co.za","phone": "","email": "","notes": "Packaging supplier/wholesaler","fitScore": 67,"marketingScore": 54,"priority": "MEDIUM"},{"id": 24,"name": "APAC Enterprise (Peakpak)","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "peakpak.co.za","phone": "","email": "","notes": "Flexible plastic packaging manufacturer","fitScore": 69,"marketingScore": 51,"priority": "MEDIUM"},{"id": 25,"name": "Mpact Corrugated","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "mpactcorrugated.co.za","phone": "","email": "","notes": "Largest paper/plastics packaging in S.Africa; R14bn rev - enterprise CRO/retention","fitScore": 55,"marketingScore": 72,"priority": "LOW"},{"id": 26,"name": "Transpaco","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "transpaco.co.za","phone": "","email": "","notes": "Flexible/rigid/specialised packaging","fitScore": 60,"marketingScore": 64,"priority": "MEDIUM"},{"id": 27,"name": "CJP Chemicals","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "","phone": "","email": "","notes": "Chemical mfr/distributor; CAIA member; no site found","fitScore": 78,"marketingScore": 35,"priority": "HIGH"},{"id": 28,"name": "Blendwell Chemicals","industryCode": "ME","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "","phone": "","email": "","notes": "Chemical manufacturer; CAIA member; no site found","fitScore": 77,"marketingScore": 36,"priority": "HIGH"},{"id": 29,"name": "AECI","industryCode": "ME","city": "Woodmead","province": "Gauteng","location": "Woodmead, Gauteng","website": "","phone": "","email": "","notes": "Major SA chemicals group - enterprise retention/CRO","fitScore": 52,"marketingScore": 74,"priority": "LOW"},{"id": 30,"name": "CG Casket & Coffin Manufacturers","industryCode": "FC","city": "Centurion","province": "Gauteng","location": "Centurion, Gauteng","website": "casketsgalore.co.za","phone": "031 736 1739","email": "reception@casketsgalore.co.za","notes": "Market leader 20+yrs, 14 branches; strong site - CRO/retention","fitScore": 58,"marketingScore": 68,"priority": "MEDIUM"},{"id": 31,"name": "GNG Pine Products","industryCode": "FC","city": "Rosslyn","province": "Gauteng","location": "Rosslyn, Gauteng","website": "gng.co.za","phone": "034 995 1242","email": "customercare@gng.co.za","notes": "Operational since 1988; Gauteng branch","fitScore": 64,"marketingScore": 58,"priority": "MEDIUM"},{"id": 32,"name": "Enzo Wood Designs","industryCode": "FC","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "enzowooddesign.co.za","phone": "","email": "","notes": "Est 2010; handcrafted caskets; only mobile contacts - full digital","fitScore": 83,"marketingScore": 34,"priority": "HIGH"},{"id": 33,"name": "Amroy Caskets","industryCode": "FC","city": "Benoni","province": "Gauteng","location": "Benoni, Gauteng","website": "amroycaskets.co.za","phone": "","email": "","notes": "Sells to registered undertakers; no phone published - full digital","fitScore": 80,"marketingScore": 36,"priority": "HIGH"},{"id": 34,"name": "Shikocci Casket & Coffin","industryCode": "FC","city": "Rosslyn","province": "Gauteng","location": "Rosslyn, Gauteng","website": "shikocci.co.za","phone": "","email": "sales@shikocci.co.za","notes": "100% black-owned est 2006; growth-focused; WhatsApp ordering","fitScore": 81,"marketingScore": 40,"priority": "HIGH"},{"id": 35,"name": "Bafokeng Royal Caskets & Coffins","industryCode": "FC","city": "Orchards","province": "Gauteng","location": "Orchards, Gauteng","website": "bafokengroyalcaskets.co.za","phone": "081 431 5423","email": "orders@bafokengroyalcaskets.co.za","notes": "Strong fully-published Gauteng lead","fitScore": 76,"marketingScore": 48,"priority": "HIGH"},{"id": 36,"name": "Celestial Coffins & Caskets","industryCode": "FC","city": "Alberton","province": "Gauteng","location": "Alberton, Gauteng","website": "","phone": "067 233 5619","email": "celestialcoffins@gmail.com","notes": "Small; gmail only; no website - full digital build","fitScore": 85,"marketingScore": 22,"priority": "HIGH"},{"id": 37,"name": "Polyflora","industryCode": "FC","city": "Boksburg","province": "Gauteng","location": "Boksburg, Gauteng","website": "","phone": "011 914 1000","email": "","notes": "One of SA's largest funerary suppliers 30+yrs; NO website - digital","fitScore": 84,"marketingScore": 28,"priority": "HIGH"},{"id": 38,"name": "L N T Funeral Supplies","industryCode": "FC","city": "Stormill","province": "Gauteng","location": "Stormill, Gauteng","website": "","phone": "011 474 5468","email": "","notes": "Coffin/casket supplier; no site - digital","fitScore": 82,"marketingScore": 30,"priority": "HIGH"},{"id": 39,"name": "South African Funeral Supplies","industryCode": "FC","city": "Durban","province": "KwaZulu-Natal","location": "Durban, KwaZulu-Natal","website": "safuneral.co.za","phone": "031 508 6700","email": "","notes": "Est 1998; leading casket supplier (national)","fitScore": 62,"marketingScore": 60,"priority": "MEDIUM"},{"id": 40,"name": "AVBOB","industryCode": "FC","city": "Bloemfontein","province": "Free State","location": "Bloemfontein, Free State","website": "avbob.co.za","phone": "","email": "","notes": "One of SA's largest coffin/casket manufacturers - enterprise","fitScore": 54,"marketingScore": 70,"priority": "LOW"},{"id": 41,"name": "Grandmark International","industryCode": "AU","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "grandmark.co.za","phone": "","email": "","notes": "Aftermarket parts distributor; private-label brands est 1994","fitScore": 63,"marketingScore": 58,"priority": "MEDIUM"},{"id": 42,"name": "Goldwagen","industryCode": "AU","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "goldwagen.com","phone": "","email": "","notes": "Replacement-parts franchise; wide make coverage","fitScore": 60,"marketingScore": 62,"priority": "MEDIUM"},{"id": 43,"name": "Danny's Automotive","industryCode": "AU","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "dannysauto.co.za","phone": "","email": "","notes": "Aftermarket spares since 1946; 30000+ parts","fitScore": 66,"marketingScore": 55,"priority": "MEDIUM"},{"id": 44,"name": "Alfa Brake Drums & Discs","industryCode": "AU","city": "Springs","province": "Gauteng","location": "Springs, Gauteng","website": "","phone": "","email": "","notes": "Est 1964; leading independent brake supplier; no site","fitScore": 84,"marketingScore": 32,"priority": "HIGH"},{"id": 45,"name": "Parts Incorporated Africa","industryCode": "AU","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "pia.co.za","phone": "","email": "","notes": "Major parts distributor (Invicta Holdings)","fitScore": 58,"marketingScore": 64,"priority": "MEDIUM"},{"id": 46,"name": "Motus Holdings","industryCode": "AU","city": "Germiston","province": "Gauteng","location": "Germiston, Gauteng","website": "motus.co.za","phone": "","email": "","notes": "SA's largest dealership group; 323 dealerships - enterprise CRO","fitScore": 50,"marketingScore": 76,"priority": "LOW"},{"id": 47,"name": "Supreme Spring","industryCode": "AU","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "","phone": "","email": "","notes": "Heat-treated steel components OE/aftermarket; no site","fitScore": 80,"marketingScore": 35,"priority": "HIGH"},{"id": 48,"name": "Gauteng Motors","industryCode": "AU","city": "Pretoria West","province": "Gauteng","location": "Pretoria West, Gauteng","website": "","phone": "","email": "","notes": "Used-car dealer; small; no site - digital","fitScore": 83,"marketingScore": 28,"priority": "HIGH"},{"id": 49,"name": "Autozone","industryCode": "AU","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "","phone": "","email": "","notes": "Parts/spares/accessories retailer (national)","fitScore": 62,"marketingScore": 58,"priority": "MEDIUM"},{"id": 50,"name": "Kynoch Fertilizer","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "kynoch.co.za","phone": "","email": "","notes": "Brand 100+yrs; 2200+ customers, 290000 t/yr","fitScore": 60,"marketingScore": 62,"priority": "MEDIUM"},{"id": 51,"name": "Agromate","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "agromate.co.za","phone": "","email": "","notes": "Fertiliser trading/wholesale distribution","fitScore": 68,"marketingScore": 52,"priority": "MEDIUM"},{"id": 52,"name": "Omnia Nutriology","industryCode": "AG","city": "Fourways","province": "Gauteng","location": "Fourways, Gauteng","website": "omnia.co.za","phone": "011 709 8888","email": "fertilizer@omnia.co.za","notes": "Market leader; only SA nitrate-fertilizer producer - enterprise","fitScore": 53,"marketingScore": 72,"priority": "LOW"},{"id": 53,"name": "Meadow Feeds","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "meadowfeeds.co.za","phone": "","email": "","notes": "Market leader since 1942; >1.3M t/yr - enterprise","fitScore": 55,"marketingScore": 70,"priority": "LOW"},{"id": 54,"name": "Molatek","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "molatek.co.za","phone": "","email": "","notes": "Molasses-based ruminant feed; AFMA member","fitScore": 64,"marketingScore": 56,"priority": "MEDIUM"},{"id": 55,"name": "Nutri Feeds","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "nutrifeeds.co.za","phone": "","email": "","notes": "ISO-certified feed manufacturer (Country Bird)","fitScore": 62,"marketingScore": 58,"priority": "MEDIUM"},{"id": 56,"name": "Astral Foods","industryCode": "AG","city": "Doringkloof","province": "Gauteng","location": "Doringkloof, Gauteng","website": "","phone": "012 667 5468","email": "","notes": "Poultry/feed integrator; weak standalone site","fitScore": 65,"marketingScore": 54,"priority": "MEDIUM"},{"id": 57,"name": "ASA Products","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "","phone": "011 683 7212","email": "asaprod@megaweb.co.za","notes": "Animal feed manufacturer; dated email domain - digital","fitScore": 82,"marketingScore": 33,"priority": "HIGH"},{"id": 58,"name": "Coprex","industryCode": "AG","city": "Randburg","province": "Gauteng","location": "Randburg, Gauteng","website": "","phone": "011 467 5915","email": "coprex@coprex.co.za","notes": "Animal feed manufacturer; no site - digital","fitScore": 81,"marketingScore": 34,"priority": "HIGH"},{"id": 59,"name": "Serfco Animal Feeds","industryCode": "AG","city": "Fochville","province": "Gauteng","location": "Fochville, Gauteng","website": "serfco.co.za","phone": "","email": "sales@serfco.co.za","notes": "Family-owned feed manufacturer","fitScore": 70,"marketingScore": 50,"priority": "MEDIUM"},{"id": 60,"name": "Laeveld Agrochem","industryCode": "AG","city": "Johannesburg","province": "Gauteng","location": "Johannesburg, Gauteng","website": "laeveld.co.za","phone": "","email": "","notes": "Crop protection/plant nutrition; 100+ agents; CropLife member","fitScore": 61,"marketingScore": 60,"priority": "MEDIUM"},{"id": 61,"name": "Tractor Giants","industryCode": "AG","city": "Pretoria","province": "Gauteng","location": "Pretoria, Gauteng","website": "tractorgiants.com","phone": "012 520 5010","email": "info@tractorgiants.com","notes": "Landini/McCormick/Powerstar dealer; good site - CRO","fitScore": 64,"marketingScore": 60,"priority": "MEDIUM"},{"id": 62,"name": "Heads Tractor","industryCode": "AG","city": "Pretoria","province": "Gauteng","location": "Pretoria, Gauteng","website": "headstractor.co.za","phone": "012 379 8881","email": "info@headstractor.co.za","notes": "Est 1981; only authorised N.Gauteng dealer for several brands","fitScore": 67,"marketingScore": 54,"priority": "MEDIUM"},{"id": 63,"name": "Reapers Agri","industryCode": "AG","city": "Kempton Park","province": "Gauteng","location": "Kempton Park, Gauteng","website": "","phone": "011 914 1922","email": "admin@reapersagri.co.za","notes": "Landini dealer Gauteng; no website - digital","fitScore": 80,"marketingScore": 36,"priority": "HIGH"},{"id": 64,"name": "Genius Krugersdorp","industryCode": "AG","city": "Krugersdorp","province": "Gauteng","location": "Krugersdorp, Gauteng","website": "","phone": "011 952 9926","email": "","notes": "Landini dealer; no website - digital","fitScore": 81,"marketingScore": 33,"priority": "HIGH"}];
+
+const IND={ME:"Manufacturing & Engineering",FC:"Funeral / Coffin Manufacturing",AU:"Automotive",AG:"Agriculture"};
+const IND_SHORT={ME:"Manufacturing & Eng.",FC:"Funeral / Coffin",AU:"Automotive",AG:"Agriculture"};
+const FILTERS=["All",["ME","Manufacturing & Eng."],["FC","Funeral / Coffin"],["AU","Automotive"],["AG","Agriculture"]];
+const PRI={HIGH:"#d6483b",MEDIUM:"#c98a2b",LOW:"#6b7280"};
+const SERVICES_BY_GAP={
+  high:["Website Build / Optimization","SEO + Google Business Growth","Performance Marketing","Lead Tracking System","CRM Setup"],
+  mid:["SEO + Google Business Growth","Performance Marketing","Lead Tracking System","CRM Setup"],
+  low:["Conversion Rate Optimization","CRM / Retention Systems","Attribution & Analytics"]
+};
+const BOUNDS={latMin:-34.5,latMax:-22.5,lngMin:17.5,lngMax:31.5};
+// Approx coords per city (mirror of build data)
+const CITY={"Pretoria":[-25.75,28.19],"Pretoria West":[-25.74,28.14],"Silvertondale":[-25.73,28.30],"Koedoespoort":[-25.72,28.27],"Centurion":[-25.86,28.19],"Johannesburg":[-26.20,28.04],"Krugersdorp":[-26.10,27.77],"Boksburg":[-26.21,28.26],"Benoni":[-26.19,28.32],"Kempton Park":[-26.10,28.23],"Roodepoort":[-26.16,27.87],"Alberton":[-26.27,28.12],"Vereeniging":[-26.67,27.93],"Germiston":[-26.22,28.17],"Midrand":[-25.99,28.13],"Edenvale":[-26.14,28.15],"Lenasia":[-26.31,27.83],"Randburg":[-26.09,27.98],"Fourways":[-26.01,28.01],"Springs":[-26.25,28.44],"Rosslyn":[-25.62,28.08],"Brits":[-25.63,27.78],"Hammarsdale":[-29.79,30.64],"Durban":[-29.86,31.02],"Bloemfontein":[-29.12,26.21],"Polokwane":[-23.90,29.45],"Fochville":[-26.48,27.49],"Woodmead":[-26.05,28.09],"Doringkloof":[-25.86,28.18],"Orchards":[-26.13,28.06],"Stormill":[-26.18,27.93],"Sasolburg":[-26.81,27.82],"Umhlanga":[-29.73,31.08]};
+
+// derive helpers
+LEADS.forEach(l=>{
+  l.industry=IND[l.industryCode];
+  const c=CITY[l.city]||[-26,28]; l.lat=c[0]; l.lng=c[1];
+  l.contactable=!!(l.email||l.phone);
+  l.gap=l.marketingScore<=38?"high":(l.marketingScore<=58?"mid":"low");
+});
+
+let industry="All",onlyContactable=false;
+const saved=new Set();
+
+function project(lat,lng,w,h){return {x:((lng-BOUNDS.lngMin)/(BOUNDS.lngMax-BOUNDS.lngMin))*w,y:((BOUNDS.latMax-lat)/(BOUNDS.latMax-BOUNDS.latMin))*h};}
+function esc(s){return (s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+
+function buildFilters(){
+  document.getElementById("filters").innerHTML=FILTERS.map(f=>{
+    const code=f==="All"?"All":f[0], label=f==="All"?"All sectors":f[1];
+    return `<button class="chip ${code===industry?'active':''}" onclick="setIndustry('${code}')">${label}</button>`;
+  }).join("");
+  const provs=[...new Set(LEADS.map(l=>l.province))].sort();
+  const sel=document.getElementById("province");
+  if(sel.options.length<=1) provs.forEach(p=>{const o=document.createElement("option");o.textContent=p;sel.appendChild(o);});
+}
+function setIndustry(c){industry=c;buildFilters();render();}
+function toggleContactable(){onlyContactable=!onlyContactable;document.getElementById("contactableBtn").textContent=onlyContactable?"Showing contactable":"Show all";document.getElementById("contactableBtn").classList.toggle("active",onlyContactable);render();}
+
+function filtered(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const prov=document.getElementById("province").value;
+  const sort=document.getElementById("sort").value;
+  let r=LEADS.filter(l=>industry==="All"||l.industryCode===industry)
+    .filter(l=>prov==="All provinces"||l.province===prov)
+    .filter(l=>!onlyContactable||l.contactable)
+    .filter(l=>!q||l.name.toLowerCase().includes(q)||l.industry.toLowerCase().includes(q)||l.location.toLowerCase().includes(q)||l.notes.toLowerCase().includes(q));
+  if(sort==="fit")r.sort((a,b)=>b.fitScore-a.fitScore);
+  else if(sort==="marketing")r.sort((a,b)=>a.marketingScore-b.marketingScore);
+  else r.sort((a,b)=>a.name.localeCompare(b.name));
+  return r;
+}
+
+function renderStats(){
+  const all=LEADS.length;
+  const high=LEADS.filter(l=>l.priority==="HIGH").length;
+  const needContact=LEADS.filter(l=>!l.contactable).length;
+  const inView=filtered().length;
+  document.getElementById("statsBar").innerHTML=`
+    <div class="statCard"><div class="statNum">${all}</div><div class="statLab">Companies loaded</div></div>
+    <div class="statCard"><div class="statNum" style="color:var(--red)">${high}</div><div class="statLab">High priority</div></div>
+    <div class="statCard"><div class="statNum" style="color:var(--amber)">${needContact}</div><div class="statLab">Need contact detail</div></div>
+    <div class="statCard"><div class="statNum" style="color:var(--green)">${saved.size}</div><div class="statLab">Saved to pipeline</div></div>
+    <div class="statCard"><div class="statNum">${inView}</div><div class="statLab">In current view</div></div>`;
+}
+
+function cardHTML(l,i){
+  return `<button class="card" onclick="openReport(${l.id})">
+    <div class="rank">${String(i+1).padStart(2,"0")}</div>
+    <div class="cardBody">
+      <div class="cardTop"><span class="cardName">${esc(l.name)}</span>
+        <span class="badges">${!l.contactable?'<span class="flag">⚠ NEEDS CONTACT</span>':''}<span class="pri" style="color:${PRI[l.priority]};border-color:${PRI[l.priority]}">${l.priority}</span></span></div>
+      <div class="meta"><span>${esc(IND_SHORT[l.industryCode])}</span><span>${esc(l.location)}</span>${l.website?`<span>🌐 ${esc(l.website)}</span>`:'<span style="color:var(--amber)">no website</span>'}</div>
+      <div class="scoreRow">
+        <div style="flex:1"><div class="sLabel"><span>Fit</span><span style="color:var(--green)">${l.fitScore}</span></div><div class="track"><div class="fill" style="width:${l.fitScore}%;background:var(--green)"></div></div></div>
+        <div style="flex:1"><div class="sLabel"><span>Marketing</span><span style="color:var(--amber)">${l.marketingScore}</span></div><div class="track"><div class="fill" style="width:${l.marketingScore}%;background:var(--amber)"></div></div></div>
+      </div>
+    </div><div class="chev">›</div></button>`;
+}
+
+function render(){
+  const list=filtered();
+  document.getElementById("results").innerHTML=list.length?list.map((l,i)=>cardHTML(l,i)).join(""):'<div class="empty">No companies match. Broaden the search or clear filters.</div>';
+  renderMap(list);renderStats();
+}
+
+function renderMap(list){
+  const W=520,H=560;
+  let s=`<rect width="${W}" height="${H}" fill="#11201c"/><path d="M120 90 L390 70 L450 200 L420 360 L300 500 L210 470 L150 330 L90 210 Z" fill="#16302a" stroke="#1f6f5c" stroke-width="1" opacity="0.6"/>`;
+  for(let i=0;i<7;i++)s+=`<line x1="${i*W/7}" y1="0" x2="${i*W/7}" y2="${H}" stroke="#1c3b34" stroke-width="0.5"/>`;
+  for(let i=0;i<8;i++)s+=`<line x1="0" y1="${i*H/8}" x2="${W}" y2="${i*H/8}" stroke="#1c3b34" stroke-width="0.5"/>`;
+  // jitter overlapping points slightly so Gauteng cluster is readable
+  const seen={};
+  list.forEach(l=>{
+    let {x,y}=project(l.lat,l.lng,W,H);
+    const key=Math.round(x)+","+Math.round(y); seen[key]=(seen[key]||0)+1;
+    const n=seen[key]-1; if(n){x+=Math.cos(n)*7*Math.ceil(n/6);y+=Math.sin(n)*7*Math.ceil(n/6);}
+    s+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${PRI[l.priority]}" stroke="#0c1714" stroke-width="2" style="cursor:pointer" onclick="event.stopPropagation();openReport(${l.id})"><title>${esc(l.name)} — ${esc(l.location)}</title></circle>`;
+  });
+  document.getElementById("map").innerHTML=s;
+}
+
+function openReport(id){
+  const l=LEADS.find(x=>x.id===id);
+  const isSaved=saved.has(id);
+  const services=SERVICES_BY_GAP[l.gap];
+  const ready=l.contactable;
+  const mailto=l.email?`mailto:${l.email}?subject=${encodeURIComponent("Growing "+l.name+" with Tsoga Labs")}`:null;
+  const o=document.createElement("div");o.className="overlay";o.onclick=e=>{if(e.target===o)o.remove();};
+  o.innerHTML=`<div class="modal">
+    <button class="close" onclick="this.closest('.overlay').remove()">✕</button>
+    <div class="reportTag">COMPANY INTELLIGENCE REPORT</div>
+    <h2>${esc(l.name)}</h2>
+    <div class="modalMeta"><span>${esc(l.industry)}</span><span>${esc(l.location)}</span></div>
+    <div class="statGrid">
+      <div class="stat"><div class="lab">Fit score</div><div class="val" style="color:var(--green)">${l.fitScore}/100</div></div>
+      <div class="stat"><div class="lab">Marketing maturity</div><div class="val" style="color:var(--amber)">${l.marketingScore}/100</div></div>
+      <div class="stat"><div class="lab">Priority</div><div class="val" style="color:${PRI[l.priority]}">${l.priority}</div></div>
+      <div class="stat"><div class="lab">Digital gap</div><div class="val">${l.gap==="high"?"Large":l.gap==="mid"?"Moderate":"Small"}</div></div>
+    </div>
+    <div class="section"><div class="secTitle">Intelligence note</div><p class="body">${esc(l.notes)}.</p></div>
+    <div class="section"><div class="secTitle">Contact details</div>
+      <div class="contactGrid">
+        <div class="contactRow"><span class="k">Website</span>${l.website?`<span class="v">${esc(l.website)}</span>`:'<span class="missing">⚠ none found — opportunity signal</span>'}</div>
+        <div class="contactRow"><span class="k">Phone</span>${l.phone?`<span class="v">${esc(l.phone)}</span>`:'<span class="missing">⚠ not published — gather before outreach</span>'}</div>
+        <div class="contactRow"><span class="k">Email</span>${l.email?`<span class="v">${esc(l.email)}</span>`:'<span class="missing">⚠ not published — gather before outreach</span>'}</div>
+      </div></div>
+    <div class="section"><div class="secTitle">Recommended Tsoga Labs services</div>
+      <div class="chips">${services.map(s=>`<span class="chip2">${esc(s)}</span>`).join("")}</div></div>
+    <div class="section"><div class="secTitle">Suggested approach</div>
+      <div class="recoBox">${l.gap==="high"?"Large, fixable digital gap — lead with a presence-build + lead-generation offer. Low competitive noise; high close potential.":l.gap==="mid"?"Has some presence but leaks demand — lead with SEO, paid acquisition and lead tracking to capture what they're missing.":"Established presence — this is an optimisation/retention account. Lead with conversion-rate optimisation, CRM and attribution rather than basic lead-gen."}</div></div>
+    <div class="outreach">
+      <div><div class="outLab">OUTREACH STATUS</div><div class="ready ${ready?'':'warn'}">${ready?'● READY FOR CONTACT':'◐ COMPLETE CONTACT DETAIL FIRST'}</div></div>
+      <div class="actions">
+        <button class="saveBtn ${isSaved?'on':''}" onclick="toggleSave(${l.id},this)">${isSaved?'★ Saved':'☆ Save lead'}</button>
+        ${mailto?`<a class="emailBtn" href="${mailto}">✉ Email</a>`:`<span class="emailBtn disabled">✉ No email yet</span>`}
+      </div>
+    </div></div>`;
+  document.body.appendChild(o);
+}
+
+function toggleSave(id,btn){
+  const now=!saved.has(id);
+  if(now)saved.add(id);else saved.delete(id);
+  if(btn){btn.classList.toggle("on",now);btn.textContent=now?"★ Saved":"☆ Save lead";}
+  renderStats();
+}
+
+function showTab(t){
+  document.getElementById("tabSearch").classList.toggle("active",t==="search");
+  document.getElementById("tabSaved").classList.toggle("active",t==="saved");
+  document.getElementById("searchView").style.display=t==="search"?"block":"none";
+  document.getElementById("savedView").style.display=t==="saved"?"block":"none";
+  if(t==="saved")renderSaved();
+}
+function renderSaved(){
+  const list=LEADS.filter(l=>saved.has(l.id)).sort((a,b)=>b.fitScore-a.fitScore);
+  document.getElementById("savedList").innerHTML=list.length?list.map((l,i)=>cardHTML(l,i)).join(""):'<div class="empty">No saved leads yet. Save promising companies from the pipeline.</div>';
+}
+
+function exportCSV(){
+  const list=LEADS.filter(l=>saved.has(l.id)).sort((a,b)=>b.fitScore-a.fitScore);
+  if(!list.length){alert("No saved leads to export yet.");return;}
+  const head=["Company","Industry","Location","Province","Website","Phone","Email","Fit","Marketing","Priority","Needs contact","Notes"];
+  const rows=list.map(l=>[l.name,l.industry,l.city,l.province,l.website,l.phone,l.email,l.fitScore,l.marketingScore,l.priority,l.contactable?"No":"Yes",l.notes]
+    .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(","));
+  const csv=[head.join(","),...rows].join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tsoga-saved-leads.csv";a.click();
+}
+
+buildFilters();render();
+</script>
+</body>
+</html>
